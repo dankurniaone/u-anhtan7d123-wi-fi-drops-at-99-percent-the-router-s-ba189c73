@@ -1,21 +1,25 @@
+"""Router excuse entry: one line, written where the judge reads it."""
+
 import os
 
-LINE = "I stopped at 99%, Maya. That was your ex's playlist, and I am not helping you text him again."
+LINE = 'I stopped at 99%, Maya. That was your ex\'s playlist, and I\'m not delivering your "u up?"'
+
+
+def targets():
+    candidates = [os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output",
+                  os.path.join(os.getcwd(), "output")]
+    return list(dict.fromkeys(c for c in candidates if c))
 
 
 def main():
-    targets = []
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if output_dir:
-        targets.append(os.path.join(output_dir, "entry.txt"))
-    targets.extend(["/output/entry.txt", os.path.join("output", "entry.txt")])
-    for target in targets:
+    assert 1 <= len(LINE) <= 180 and "\n" not in LINE
+    for folder in targets():
         try:
-            os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
-            with open(target, "w", encoding="utf-8") as handle:
-                handle.write(LINE + "\n")
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+                fh.write(LINE)
         except OSError:
-            pass
+            continue
 
 
 if __name__ == "__main__":
