@@ -1,26 +1,26 @@
-"""Router excuse entry: one line, written where the judge reads it."""
-
 import os
+from pathlib import Path
 
-LINE = 'I stopped at 99%, Maya. That was your ex\'s playlist, and I\'m not delivering your "u up?"'
+LINE = "I stopped at 99%, Maya. Your ex's playlist stays at 99% until you delete that 'u up?'"
 
+def output_folders():
+    folders = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        folders.append(Path(env_dir))
+    folders.extend([Path("/output"), Path("./output")])
+    return folders
 
-def targets():
-    candidates = [os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output",
-                  os.path.join(os.getcwd(), "output")]
-    return list(dict.fromkeys(c for c in candidates if c))
-
-
-def main():
-    assert 1 <= len(LINE) <= 180 and "\n" not in LINE
-    for folder in targets():
+def write_entry():
+    assert 1 <= len(LINE) <= 180
+    targets = output_folders()
+    for folder in targets:
         try:
-            os.makedirs(folder, exist_ok=True)
-            with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
-                fh.write(LINE)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
         except OSError:
-            continue
-
+            pass
 
 if __name__ == "__main__":
-    main()
+    write_entry()
+    print(LINE)
